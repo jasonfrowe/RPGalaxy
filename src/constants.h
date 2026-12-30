@@ -1,7 +1,11 @@
 
 #define SCREEN_WIDTH 320U
 #define SCREEN_HEIGHT 180U
-#define BITMAP_SIZE (SCREEN_WIDTH * SCREEN_HEIGHT)
+// The galaxy is a disc 243 pixels wide. With 256 pixels in a row, an address
+// is just the row in the high byte and the column in the low one.
+#define BITMAP_WIDTH 256U
+#define BITMAP_X 32U // Where it is on the screen
+#define BITMAP_SIZE (BITMAP_WIDTH * SCREEN_HEIGHT)
 #define PALETTE_ADDR 0xE100U      // 512 Bytes (0xE100 - 0xE300)
 #define BITMAP_CONFIG_ADDR 0xE300U // 16 Bytes (0xE300 - 0xE310)
 #define PIXEL_DATA_ADDR 0x0000U // Pixel data starts at 0

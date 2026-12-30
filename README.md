@@ -25,6 +25,15 @@ The core visual is a **strange attractor** mathematical system, inspired by a ge
     *   **Cyan Stream**: Oxygen-rich matter (particles $i \ge N/2$).
     *   **Rendering**: Uses a 3x3 blur accumulation buffer to create soft, glowing trails that decay over time.
 
+### How it runs on an 8 MHz 6502 ⚙️
+Every point is made from the one before it, 80 x 80 = 6400 of them a frame, so none can be skipped or done ahead. A frame took 4 seconds; now it's about 0.37.
+*   **Sums of sines**: `u` and `v` are each the sum of two table entries. What depends on them (the next angle, the column, the row) is looked up by that sum, so there's nothing to multiply. The table for `x = u + t` is made anew for each frame.
+*   **Who is near**: 8 enemies are 8 bits. One table has them by column, another by row, and an `AND` of the two finds all that are near a point. The Gardeners have the same.
+*   **The bitmap** is 256 pixels wide, enough for the disc. The address of a pixel is then its row and its column, one byte each.
+*   **Blur and decay**: one of the RIA's portals reads while the other writes. The new brightness of a pixel is looked up too.
+
+`src/points.S` is the inner loop, about 350 cycles a point; `src/galaxy.c` makes the tables.
+
 ## 2. The Threat: Enemies 👾
 **Red/Orange Entities** that orbit the galaxy center.
 *   **Behavior**:

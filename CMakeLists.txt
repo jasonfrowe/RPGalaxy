@@ -30,8 +30,11 @@ rp6502_executable(RPGalaxy
 rp6502_web(RPGalaxy)
 
 # For size, at link time too: with LTO that is where the code is generated.
-target_compile_options(RPGalaxy PRIVATE -Os)
+target_compile_options(RPGalaxy PRIVATE $<$<COMPILE_LANGUAGE:C>:-Os>)
 target_link_options(RPGalaxy PRIVATE -Os)
+
+# The zero page that src/points.S takes, which the compiler can't see
+target_link_options(RPGalaxy PRIVATE -mreserve-zp=23)
 
 
 
@@ -39,8 +42,8 @@ target_sources(RPGalaxy PRIVATE
     src/main.c
     src/opl.c
     src/instruments.c
-    src/graphics.c
     src/galaxy.c
+    src/points.S
     src/sprites.c
     src/input.c
     src/physics.c
