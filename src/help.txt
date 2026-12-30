@@ -1,0 +1,9 @@
+RPGalaxy: a strange attractor, 6400 points a frame.
+
+Space        a new galaxy
+Left, Right  other colors
+Up, Down     faster, slower
+M            music on, off
+Esc          quit
+
+Gamepad: A, D-pad, Start, Home

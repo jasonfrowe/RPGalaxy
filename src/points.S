@@ -5,7 +5,7 @@
 ; Each point is made from the one before it:
 ;   u = sin(i + y) + sin(4i + x),  v = cos(i + y) + cos(4i + x),  x = u + t,  y = v
 ; Then its 3x3 pixels are made brighter. The tables, made in galaxy.c, leave
-; nothing to multiply. All of them begin on a page. About 350 cycles a point.
+; nothing to multiply. All of them begin on a page. About 320 cycles a point.
 
 RW0   = 0xFFE4
 ADDR0 = 0xFFE6
@@ -15,15 +15,12 @@ ADDR1 = 0xFFEA
 ROWS  = 180
 
 .section .zp.bss,"aw",@nobits
-.globl pt_i, pt_ri, pt_x, pt_y, pt_sx, pt_sy, pt_state, pt_shock, pt_edge, pt_core
+.globl pt_i, pt_ri, pt_x, pt_y, pt_edge, pt_core
 pt_i:     .zero 1       ; i, as an angle: 256 is a full turn
 pt_ri:    .zero 1       ; 4i
 pt_x:     .zero 1       ; x and y, as angles
 pt_y:     .zero 1
-pt_sx:    .zero 1       ; Where the point is in the bitmap
-pt_sy:    .zero 1
-pt_state: .zero 1       ; 0 normal, 1 infected, 2 enriched
-pt_shock: .zero 1       ; An explosion is going on
+pt_sx:    .zero 1       ; Its column in the bitmap, less one
 pt_edge:  .zero 2       ; What a pixel becomes: around the point
 pt_core:  .zero 2       ; and in the middle
 u_angle:  .zero 2       ; Pointers into the tables of 1025
@@ -78,48 +75,14 @@ points_draw:
     ldy u_low
     lda (u_angle),y
     sta pt_x
-    lda (u_screen),y
+    lda (u_screen),y        ; The left one of the three pixels
     sta pt_sx
-    tax
     ldy v_low
     lda (v_angle),y
     sta pt_y
     lda (v_screen),y
-    sta pt_sy
-    tay
-
-    lda pt_shock
-    beq .Lenemies
-    jsr points_shock        ; In C
-    ldx pt_sx
-    ldy pt_sy
-
-.Lenemies:
-    lda enemy_x,x           ; A bit for each enemy that's near
-    and enemy_y,y
-    beq .Lgardeners
-    lda #1
-    sta pt_state
-    lda #>(brighter+0x400)
-    sta pt_edge+1
-    lda #>(brighter+0x500)
-    sta pt_core+1
-
-.Lgardeners:
-    lda gardener_x,x
-    and gardener_y,y
-    beq .Ldraw
-    lda #2
-    sta pt_state
-    lda #>(brighter+0x600)
-    sta pt_edge+1
-    lda #>(brighter+0x700)
-    sta pt_core+1
-
-.Ldraw:
-    dec pt_sx               ; The left one of the three
-    ldx pt_sy
-    dex
+    tax
+    dex                     ; The top one
     cpx #ROWS               ; Also if it's above the top: that's 226-255
     bcs .Lrow2
     stx ADDR0+1

@@ -7,8 +7,6 @@
 #include "opl.h"
 #include "instruments.h"
 #include "galaxy.h"
-#include "sprites.h"
-#include "input.h"
 #include "usb_hid_keys.h"
 
 #define SONG_HZ 60
@@ -50,8 +48,6 @@ void init_all_systems(void) {
     
     // Galaxy Setup
     galaxy_init();
-    init_input_system();
-    init_sprites();
 }
 
 void process_audio_frame(void) {
@@ -64,75 +60,80 @@ void process_audio_frame(void) {
     }
 }
 
+// ---- Keys and the first gamepad ----
+
+typedef enum { NONE, NEW, NEXT_COLORS, LAST_COLORS, FASTER, SLOWER, MUSIC, QUIT } action_t;
+
+static const struct {
+    uint8_t key;
+    uint8_t pad_byte, pad_bit; // Of the gamepad's 10 bytes
+    action_t action;
+} controls[] = {
+    {KEY_SPACE, 2, 0x01, NEW},         // A
+    {KEY_RIGHT, 0, 0x08, NEXT_COLORS}, // D-pad
+    {KEY_LEFT, 0, 0x04, LAST_COLORS},
+    {KEY_UP, 0, 0x01, FASTER},
+    {KEY_DOWN, 0, 0x02, SLOWER},
+    {KEY_M, 3, 0x08, MUSIC},           // Start
+    {KEY_ESC, 3, 0x10, QUIT},          // Home
+};
+#define CONTROLS (sizeof(controls) / sizeof(controls[0]))
+
+// What was pressed since the last call
+static action_t read_input(void)
+{
+    static uint8_t before = 0xFF; // Of a key that started the program, too
+    uint8_t now = 0, pad[4];
+    xram0_read(pad, GAMEPAD_INPUT, sizeof(pad));
+    bool connected = pad[0] & 0x80;
+    for (uint8_t i = 0; i < CONTROLS; i++) {
+        uint8_t keys = xram0_peek8(KEYBOARD_INPUT + (controls[i].key >> 3));
+        if (keys & 1 << (controls[i].key & 7) || (connected && pad[controls[i].pad_byte] & controls[i].pad_bit))
+            now |= 1 << i;
+    }
+    uint8_t pressed = now & ~before;
+    before = now;
+    for (uint8_t i = 0; i < CONTROLS; i++)
+        if (pressed & 1 << i) return controls[i].action;
+    return NONE;
+}
+
+static void new_galaxy(void)
+{
+    galaxy_randomize((uint16_t)ria_attr_get(RIA_ATTR_LRAND));
+}
+
 int main(void)
 {
+    static const uint8_t speeds[] = {0, 1, 2, 5, 10, 20, 40};
+    uint8_t speed = 3, palette = 0;
+
     init_all_systems();
+    new_galaxy();
 
     uint8_t vsync_last = RIA.vsync;
-    int frame_count = 0;
-    
-    // A different galaxy each time: the RIA has real random numbers
-    galaxy_randomize((uint16_t)ria_attr_get(RIA_ATTR_LRAND));
-
     while (1) {
-        // 1. Poll Audio (High Priority)
-        // Check VSYNC and update music if needed
-        uint8_t vsync_now = RIA.vsync;
-        if (vsync_now != vsync_last) {
-            vsync_last = vsync_now;
+        // Music and keys come first, once for each vsync
+        if (RIA.vsync != vsync_last) {
+            vsync_last++;
             process_audio_frame();
-            update_sprites();
-            update_enemies();
-            update_workers();
-            
-            // Input Processing
-            handle_input();
-            if (key(KEY_ESC)) exit(0);
-
-            // Worker Spawning (Simple Cooldown)
-            static int spawn_cooldown = 0;
-            if (spawn_cooldown > 0) spawn_cooldown--;
-
-            // Button A (Guardian) - GP_BTN_A is in btn0
-            if (spawn_cooldown == 0 && (gamepad[0].btn0 & GP_BTN_A)) {
-                spawn_worker(0, reticle_x, reticle_y);
-                spawn_cooldown = 15; // 0.25s cooldown
+            switch (read_input()) {
+                case NEW: new_galaxy(); break;
+                case NEXT_COLORS: palette = (palette + 1) % PALETTES; galaxy_palette(palette); break;
+                case LAST_COLORS: palette = (palette + PALETTES - 1) % PALETTES; galaxy_palette(palette); break;
+                case FASTER: if (speed < sizeof(speeds) - 1) speed++; break;
+                case SLOWER: if (speed > 0) speed--; break;
+                case MUSIC:
+                    music_enabled = !music_enabled;
+                    if (!music_enabled) opl_silence_all();
+                    break;
+                case QUIT: exit(0);
+                default: break;
             }
-            // Button B (Gardener) - GP_BTN_B is in btn0
-            if (spawn_cooldown == 0 && (gamepad[0].btn0 & GP_BTN_B)) {
-                spawn_worker(1, reticle_x, reticle_y);
-                spawn_cooldown = 15;
-            }
-            
-            int8_t dx = 0;
-            int8_t dy = 0;
-            // Digital Controls
-            if (is_action_pressed(0, ACTION_LEFT)) dx -= 2;
-            if (is_action_pressed(0, ACTION_RIGHT)) dx += 2;
-            if (is_action_pressed(0, ACTION_UP)) dy -= 2;
-            if (is_action_pressed(0, ACTION_DOWN)) dy += 2;
-            
-            // START Button Reset
-            if (spawn_cooldown == 0 && (gamepad[0].btn0 & GP_BTN_START)) {
-                reset_sprites();
-                spawn_cooldown = 30; // 0.5s cooldown
-            }
-            
-            // Analog Controls
-            if (dx == 0 && dy == 0) {
-                if (abs(gamepad[0].lx) > 10) dx = gamepad[0].lx / 16;
-                if (abs(gamepad[0].ly) > 10) dy = gamepad[0].ly / 16;
-            }
-
-            update_reticle_position(dx, dy);
-
-            frame_count++;
+            galaxy_speed = speeds[speed];
         }
-        
-        // 2. Poll Simulation (Low Priority)
-        // Run one small slice of the simulation
+
+        // One small slice of the simulation
         galaxy_tick();
     }
 }
-
-
