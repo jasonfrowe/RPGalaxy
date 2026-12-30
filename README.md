@@ -2,7 +2,14 @@
 
 A chaotic attractor simulation and biological galaxy defense game running on the [RP6502 Picocomputer](https://github.com/picocomputer/rp6502).
 
-![RPGalaxy Gameplay GIF](images/RPGalaxy.gif)
+<!-- rp6502
+preset: llvm-mos/Release
+publish: RPGalaxy.zip
+frames: 600
+-->
+[![RPGalaxy Gameplay GIF](images/RPGalaxy.gif)](https://jasonfrowe.github.io/RPGalaxy/RPGalaxy/)
+
+▶ **[Play it in your browser](https://jasonfrowe.github.io/RPGalaxy/RPGalaxy/)**
 
 ## 1. The Simulation 🌀
 The core visual is a **strange attractor** mathematical system, inspired by a generative art algorithm.
