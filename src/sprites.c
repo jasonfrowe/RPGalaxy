@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <math.h> 
 #include <stdlib.h>
@@ -141,10 +142,10 @@ void update_workers(void) {
     int16_t cy = 90 << 4;
 
     for (int i = 0; i < MAX_WORKERS; i++) {
-        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t));
+        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(mode4_asprite_t));
         
         if (!workers[i].active) {
-            xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
+            xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
             continue;
         }
 
@@ -231,20 +232,20 @@ void update_workers(void) {
         int16_t TX = 2048 - (A * 8) - (B * 8);
         int16_t TY = 2048 - (C * 8) - (D * 8);
         
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[0], A); 
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[1], B);   
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[2], TX);   
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[3], C);   
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[4], D); 
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[5], TY);   
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[0], A); 
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[1], B);   
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[2], TX);   
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[3], C);   
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[4], D); 
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[5], TY);   
         
         unsigned sprite_ptr = WORKER_DATA_ADDR + (workers[i].frame * 512);
 
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, x_pos_px, px);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, py);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, xram_sprite_ptr, sprite_ptr);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, log_size, 4); // 16x16
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, has_opacity_metadata, false);
+        xram0_struct_set(config_addr, mode4_asprite_t, x_pos_px, px);
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, py);
+        xram0_struct_set(config_addr, mode4_asprite_t, xram_sprite_ptr, sprite_ptr);
+        xram0_struct_set(config_addr, mode4_asprite_t, log_size, 4); // 16x16
+        xram0_struct_set(config_addr, mode4_asprite_t, has_opacity_metadata, false);
     }
 }
 
@@ -303,7 +304,7 @@ void spawn_enemy(int16_t x, int16_t y) {
 
 void update_enemies(void) {
     for (int i = 0; i < MAX_ENEMIES; i++) {
-        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t)); // NOW AFFINE STRUCT
+        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(mode4_asprite_t)); // NOW AFFINE STRUCT
         
         if (!enemies[i].active) {
             // Respawn Logic
@@ -359,7 +360,7 @@ void update_enemies(void) {
                  }
             } else {
                 // Move offscreen if purely inactive
-                xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
+                xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
             }
             continue;
         }
@@ -429,20 +430,20 @@ void update_enemies(void) {
         unsigned sprite_ptr = ENEMY_DATA_ADDR + (enemies[i].frame * 512);
 
         // Update Affine Struct
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[0], A);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[1], B);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[2], TX);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[3], C); 
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[4], D); 
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, transform[5], TY);
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[0], A);
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[1], B);
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[2], TX);
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[3], C); 
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[4], D); 
+        xram0_struct_set(config_addr, mode4_asprite_t, transform[5], TY);
         
         // CONVERT BACK TO PIXELS (>> 4)
         // Physics returns Center. Sprite needs Top-Left. 16x16 -> -8.
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, x_pos_px, ((enemies[i].x >> 4) - 8));
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, ((enemies[i].y >> 4) - 8));
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, xram_sprite_ptr, sprite_ptr);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, log_size, 4); // 16x16
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, has_opacity_metadata, false);
+        xram0_struct_set(config_addr, mode4_asprite_t, x_pos_px, ((enemies[i].x >> 4) - 8));
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, ((enemies[i].y >> 4) - 8));
+        xram0_struct_set(config_addr, mode4_asprite_t, xram_sprite_ptr, sprite_ptr);
+        xram0_struct_set(config_addr, mode4_asprite_t, log_size, 4); // 16x16
+        xram0_struct_set(config_addr, mode4_asprite_t, has_opacity_metadata, false);
     }
 }
 
@@ -452,20 +453,20 @@ void init_sprites(void)
     RIA.addr0 = SPRITE_CONFIG_ADDR;
     RIA.step0 = 1;
 
-    // Use vga_mode4_asprite_t (Affine Sprite)
+    // Use mode4_asprite_t (Affine Sprite)
     // Initialize with identity transform (Scale 1.0 = 256)
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[0], 256); // SX
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[1], 0);   // SHY
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[2], 0);   // TX
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[3], 0);   // SHX
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[4], 256); // SY
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[5], 0);   // TY
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[0], 256); // SX
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[1], 0);   // SHY
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[2], 0);   // TX
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[3], 0);   // SHX
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[4], 256); // SY
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[5], 0);   // TY
 
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, x_pos_px, reticle_x);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, y_pos_px, reticle_y);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, xram_sprite_ptr, SPRITE_DATA_ADDR);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, log_size, 5); // 32x32 = 2^5
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, has_opacity_metadata, false);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, x_pos_px, reticle_x);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, y_pos_px, reticle_y);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, xram_sprite_ptr, SPRITE_DATA_ADDR);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, log_size, 5); // 32x32 = 2^5
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, has_opacity_metadata, false);
 
     // Enable Plane 2 for Reticle (Mode 4 Affine)
     xregn(1, 0, 1, 5, 4, 1, SPRITE_CONFIG_ADDR, 1, 2); 
@@ -473,22 +474,22 @@ void init_sprites(void)
     // --- PLANE 1: ENEMIES (Mode 4 AFFINE) ---
     // Initialize Enemy Configs - Need valid data initially or they might glitch
     for (int i = 0; i < MAX_ENEMIES; i++) {
-        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t)); // SIZE changed
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, x_pos_px, -32); // Offscreen
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, xram_sprite_ptr, ENEMY_DATA_ADDR);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, log_size, 4); // 16x16 = 2^4
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, has_opacity_metadata, false);
+        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(mode4_asprite_t)); // SIZE changed
+        xram0_struct_set(config_addr, mode4_asprite_t, x_pos_px, -32); // Offscreen
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
+        xram0_struct_set(config_addr, mode4_asprite_t, xram_sprite_ptr, ENEMY_DATA_ADDR);
+        xram0_struct_set(config_addr, mode4_asprite_t, log_size, 4); // 16x16 = 2^4
+        xram0_struct_set(config_addr, mode4_asprite_t, has_opacity_metadata, false);
     }
 
     // Initialize Worker Configs
     for (int i = 0; i < MAX_WORKERS; i++) {
-        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t));
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, x_pos_px, -32); // Offscreen
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, xram_sprite_ptr, WORKER_DATA_ADDR);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, log_size, 4);
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, has_opacity_metadata, false);
+        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(mode4_asprite_t));
+        xram0_struct_set(config_addr, mode4_asprite_t, x_pos_px, -32); // Offscreen
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
+        xram0_struct_set(config_addr, mode4_asprite_t, xram_sprite_ptr, WORKER_DATA_ADDR);
+        xram0_struct_set(config_addr, mode4_asprite_t, log_size, 4);
+        xram0_struct_set(config_addr, mode4_asprite_t, has_opacity_metadata, false);
     }
 
     // Enable Plane 1 (Enemies AND Workers)
@@ -581,16 +582,16 @@ void update_sprites(void)
     RIA.addr0 = SPRITE_CONFIG_ADDR;
     RIA.step0 = 1;
     
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[0], A);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[1], B);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[2], TX);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[3], C); 
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[4], D); 
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, transform[5], TY);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[0], A);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[1], B);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[2], TX);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[3], C); 
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[4], D); 
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, transform[5], TY);
     
     // Update Position Dynamically
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, x_pos_px, reticle_x);
-    xram0_struct_set(SPRITE_CONFIG_ADDR, vga_mode4_asprite_t, y_pos_px, reticle_y);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, x_pos_px, reticle_x);
+    xram0_struct_set(SPRITE_CONFIG_ADDR, mode4_asprite_t, y_pos_px, reticle_y);
 }
 
 void reset_sprites(void) {
@@ -598,15 +599,15 @@ void reset_sprites(void) {
     for (int i = 0; i < MAX_ENEMIES; i++) {
         enemies[i].active = false;
         // Update struct to hide them immediately
-        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t));
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
+        unsigned config_addr = ENEMY_CONFIG_BASE + (i * sizeof(mode4_asprite_t));
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
     }
     
     // Clear Workers
     for (int i = 0; i < MAX_WORKERS; i++) {
         workers[i].active = false;
-        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(vga_mode4_asprite_t));
-        xram0_struct_set(config_addr, vga_mode4_asprite_t, y_pos_px, -32);
+        unsigned config_addr = WORKER_CONFIG_BASE + (i * sizeof(mode4_asprite_t));
+        xram0_struct_set(config_addr, mode4_asprite_t, y_pos_px, -32);
     }
     
     // Respawn Initials

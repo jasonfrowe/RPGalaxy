@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -24,12 +25,12 @@ static void init_graphics(void)
     // Note: galaxy_init handles palette and clearing now
     
     // Configure bitmap parameters
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, x_pos_px, 0);
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, y_pos_px, 0);
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, width_px, 320);
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, height_px, 180);
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, xram_data_ptr, 0);
-    xram0_struct_set(BITMAP_CONFIG_ADDR, vga_mode3_config_t, xram_palette_ptr, PALETTE_ADDR); // Use custom palette
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, x_pos_px, 0);
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, y_pos_px, 0);
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, width_px, 320);
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, height_px, 180);
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, xram_data_ptr, 0);
+    xram0_struct_set(BITMAP_CONFIG_ADDR, mode3_config_t, xram_palette_ptr, PALETTE_ADDR); // Use custom palette
     
     // Enable Mode 3 bitmap (8-bit color)
     xregn(1, 0, 1, 4, 3, 3, BITMAP_CONFIG_ADDR, 0);

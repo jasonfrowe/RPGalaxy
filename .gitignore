@@ -3,3 +3,5 @@ __pycache__
 /build
 /releases
 .DS_Store
+/tools/rp6502-*
+/tools/msbasic-*

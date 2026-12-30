@@ -1,9 +1,6 @@
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.28)
 
-add_subdirectory(tools)
-
-set(LLVM_MOS_PLATFORM rp6502)
-find_package(llvm-mos-sdk REQUIRED)
+include(${CMAKE_CURRENT_LIST_DIR}/tools/rp6502.cmake)
 
 project(RPGalaxy C CXX ASM)
 
@@ -29,6 +26,12 @@ rp6502_executable(RPGalaxy
     DATA file
     RESET file
 )
+
+rp6502_web(RPGalaxy)
+
+# For size, at link time too: with LTO that is where the code is generated.
+target_compile_options(RPGalaxy PRIVATE -Os)
+target_link_options(RPGalaxy PRIVATE -Os)
 
 
 
