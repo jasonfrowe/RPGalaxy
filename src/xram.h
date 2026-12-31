@@ -11,6 +11,21 @@
 /* From the docs: https://picocomputer.github.io/vga.html */
 /* The addresses are in constants.h. */
 
+/* VGA Mode 1: Text */
+
+typedef struct
+{
+    bool x_wrap;
+    bool y_wrap;
+    int16_t x_pos_px;
+    int16_t y_pos_px;
+    int16_t width_chars;
+    int16_t height_chars;
+    uint16_t xram_data_ptr;
+    uint16_t xram_palette_ptr;
+    uint16_t xram_font_ptr;
+} mode1_config_t;
+
 /* VGA Mode 3: Bitmap */
 
 typedef struct

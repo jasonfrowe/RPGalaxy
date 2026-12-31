@@ -17,8 +17,10 @@ frames: 600
 | Space | A | A new galaxy |
 | Left, Right | D-pad | Other colors: Hubble, Aurora, Ember, Ice |
 | Up, Down | D-pad | Faster, slower, or standing still |
-| M | Start | Music on, off |
-| Esc | Home | Quit |
+| M | | Music on, off |
+| C | X | The next colors |
+| Esc | Start | The menu: music, and quit |
+| Q | | Quit at once |
 
 ## The Simulation 🌀
 The core visual is a **strange attractor** mathematical system, inspired by a generative art algorithm.

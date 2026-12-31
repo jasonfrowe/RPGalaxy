@@ -4,6 +4,6 @@ Space        a new galaxy
 Left, Right  other colors
 Up, Down     faster, slower
 M            music on, off
-Esc          quit
+Esc          the menu: music, and quit
 
-Gamepad: A, D-pad, Start, Home
+Gamepad: A a new galaxy, X other colors, D-pad, Start the menu
